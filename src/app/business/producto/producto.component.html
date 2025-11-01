@@ -1,0 +1,193 @@
+<div class="max-w-6xl mx-auto p-6 space-y-6">
+
+  <!-- Título -->
+  <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Listado de productos</h1>
+
+  <!-- FILTROS Y ACCIONES -->
+  <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
+
+    <!-- Select de filtros -->
+    <select
+      class="border border-gray-300 rounded-lg px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+      (change)="onSelectChange($event)">
+      <option value="">Todos los productos</option>
+      <option value="no_vendidos">Productos no vendidos</option>
+      <option value="vendidos">Productos vendidos</option>
+    </select>
+
+    <!-- Input búsqueda por nombre -->
+    <input
+      type="text"
+      placeholder="Buscar producto por nombre"
+      [(ngModel)]="valorinput1"
+      (keyup)="searchPorDescripcion()"
+      class="border border-gray-300 rounded-lg px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition flex-1"
+    />
+
+    <!-- Input búsqueda por código -->
+    <input
+      type="text"
+      placeholder="Buscar producto por código"
+      [(ngModel)]="valorinput2"
+      (keyup)="searchPorCodigo()"
+      class="border border-gray-300 rounded-lg px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition flex-1"
+    />
+
+    <!-- Botón agregar -->
+    <button
+      (click)="openModal()"
+      class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg flex items-center gap-2 shadow transition">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- TABLA PRODUCTOS -->
+  <div class="overflow-x-auto shadow rounded-lg bg-white">
+    <table class="min-w-full table-auto text-sm">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Código</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Categoría</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Descripción</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Talle</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Stock</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Precio</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Imagen</th>
+          <th class="py-3 px-6 text-left text-gray-600 font-medium">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <tr *ngFor="let data of productos" class="hover:bg-gray-50 transition">
+          <td class="py-3 px-6 text-gray-700">{{ data.cod_producto }}</td>
+          <td class="py-3 px-6 text-gray-700">{{ data.categoria }}</td>
+          <td class="py-3 px-6 text-gray-700">{{ data.descripcion }}</td>
+          <td class="py-3 px-6 text-gray-700">{{ data.talle }}</td>
+          <td class="py-3 px-6 text-gray-700">{{ data.cantidad }}</td>
+          <td class="py-3 px-6 text-gray-700">${{ data.precio }}</td>
+          <td class="py-3 px-6">
+            <img
+              *ngIf="data.imagen"
+              [src]="'http://localhost:3000/uploads/' + data.imagen"
+              class="h-10 w-10 object-cover rounded"
+              alt="Producto"
+            />
+          </td>
+          <td class="py-3 px-6 flex gap-2">
+
+            <!-- Activar / Desactivar -->
+            <button
+              *ngIf="data.activo === 'Si'; else activar"
+              (click)="desactivarProducto(data.id_producto || '')"
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg flex items-center justify-center transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <ng-template #activar>
+              <button
+                (click)="activarProducto(data.id_producto || '')"
+                class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg flex items-center justify-center transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </ng-template>
+
+            <!-- Botón EDITAR -->
+            <button
+              (click)="edit(data)"
+              class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-lg flex items-center justify-center transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z" />
+              </svg>
+            </button>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL -->
+  <div *ngIf="isVisible" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-6 relative">
+
+      <button
+        (click)="handleCancel()"
+        class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-xl font-bold transition">
+        ×
+      </button>
+
+      <h2 class="text-2xl font-semibold mb-4 text-center">
+        {{ form.get('id_producto')?.value ? 'Editar Producto' : 'Agregar Producto' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="handleOk()" class="space-y-4">
+
+        <input
+          placeholder="Código"
+          formControlName="cod_producto"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"
+        />
+
+        <select
+          formControlName="id_categoria"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition">
+          <option value="" disabled>Seleccione una categoría</option>
+          <option *ngFor="let categoria of categorias" [value]="categoria.id_categoria">
+            {{ categoria.descripcion }}
+          </option>
+        </select>
+
+        <input
+          placeholder="Descripción"
+          formControlName="descripcion"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"
+        />
+
+        <input
+          placeholder="Talle"
+          formControlName="talle"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"
+        />
+
+        <input
+          placeholder="Stock"
+          formControlName="cantidad"
+          type="number"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"
+        />
+
+        <input
+          type="number"
+          placeholder="Precio"
+          formControlName="precio"
+          class="w-full border px-4 py-2 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 transition"
+        />
+
+        <input type="file" (change)="onFileChange($event)" class="w-full" />
+
+        <div class="flex justify-end gap-3 mt-4">
+          <button
+            type="button"
+            (click)="handleCancel()"
+            class="bg-gray-300 hover:bg-gray-400 px-4 py-2 rounded-lg transition">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

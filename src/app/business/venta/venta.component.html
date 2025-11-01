@@ -1,0 +1,124 @@
+<div class="max-w-5xl mx-auto p-6 space-y-6">
+
+  <!-- Título -->
+  <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Nueva Venta</h1>
+
+  <!-- BUSCADORES -->
+  <div class="flex flex-col md:flex-row gap-4">
+
+    <!-- Buscar por descripción -->
+    <div class="relative w-full">
+      <input type="text"
+             [(ngModel)]="valorinput1"
+             (input)="searchPorDescripcion()"
+             placeholder="Buscar por descripción del producto"
+             class="w-full border border-gray-300 px-4 py-2 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+
+      <ul *ngIf="valorinput1 && productos.length > 0"
+          class="absolute bg-white shadow-lg border rounded-lg w-full mt-1 max-h-60 overflow-auto z-50">
+        <li *ngFor="let data of productos"
+            (click)="agregarProducto(data)"
+            class="px-4 py-2 cursor-pointer hover:bg-blue-100 transition">
+          {{ data.descripcion }}
+        </li>
+      </ul>
+    </div>
+
+    <!-- Buscar por código -->
+    <div class="relative w-full">
+      <input type="text"
+             [(ngModel)]="valorinput2"
+             (input)="searchPorCodigo()"
+             placeholder="Buscar por código del producto"
+             class="w-full border border-gray-300 px-4 py-2 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+
+      <ul *ngIf="valorinput2 && productos.length > 0"
+          class="absolute bg-white shadow-lg border rounded-lg w-full mt-1 max-h-60 overflow-auto z-50">
+        <li *ngFor="let data of productos"
+            (click)="agregarProducto(data)"
+            class="px-4 py-2 cursor-pointer hover:bg-blue-100 transition">
+          {{ data.cod_producto }}
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- TABLA PRODUCTOS AGREGADOS -->
+  <div *ngIf="productosAgregados.length > 0" class="overflow-x-auto shadow rounded-lg">
+    <table class="min-w-full text-sm border-collapse">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="border px-4 py-2 text-center text-gray-600">Código</th>
+          <th class="border px-4 py-2 text-center text-gray-600">Artículo</th>
+          <th class="border px-4 py-2 text-center text-gray-600">Precio</th>
+          <th class="border px-4 py-2 text-center text-gray-600">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of productosAgregados" class="hover:bg-gray-50 transition">
+          <td class="border px-4 py-2 text-center">{{ data.cod_producto }}</td>
+          <td class="border px-4 py-2 text-center">{{ data.descripcion }}</td>
+          <td class="border px-4 py-2 text-center">${{ data.precio }}</td>
+          <td class="border px-4 py-2 text-center">
+            <button (click)="eliminarProducto(data.id_producto || '')"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition">
+              ✕
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+<!-- OPCIONES DE PAGO E INTERÉS -->
+<div *ngIf="productosAgregados.length > 0" class="flex flex-col md:flex-row gap-4 mt-6 items-center justify-end">
+
+  <!-- Selección de método de pago -->
+  <div class="flex flex-col">
+    <label class="text-gray-700 font-medium mb-1">Método de pago</label>
+    <select [(ngModel)]="metodoPago"
+            class="border border-gray-300 rounded-lg px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+      <option value="efectivo">Efectivo</option>
+      <option value="tarjeta">Tarjeta</option>
+      <option value="transferencia">Transferencia</option>
+    </select>
+  </div>
+
+  <!-- Checkbox para interés -->
+  <div class="flex items-center gap-2">
+    <input type="checkbox" id="conInteres" [(ngModel)]="conInteres"
+           class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 transition" />
+    <label for="conInteres" class="text-gray-700 font-medium">Aplicar interés</label>
+  </div>
+
+  <!-- Input de porcentaje de interés, solo si está activo -->
+  <div *ngIf="conInteres" class="flex flex-col">
+    <label class="text-gray-700 font-medium mb-1">Interés (%)</label>
+    <input type="number" [(ngModel)]="porcentajeInteres"
+           class="border border-gray-300 rounded-lg px-4 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition w-28"
+           placeholder="0" />
+  </div>
+
+  <!-- Descuento -->
+    <div class="flex flex-col md:flex-row gap-4 items-center">
+      <label class="font-semibold text-gray-700 w-32">Descuento ($):</label>
+      <input type="number" [(ngModel)]="descuento" 
+             (ngModelChange)="descuento = +$event"
+             class="border px-3 py-2 rounded w-full md:w-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+             placeholder="0" />
+    </div>
+
+    <!-- Total final -->
+    <div class="flex justify-end items-center gap-4 mt-4">
+      <p class="font-semibold text-lg text-gray-700">Total Final:</p>
+      <input type="text" [value]="calcularTotalFinal() | currency:'ARS':'symbol':'1.2-2'" readonly
+             class="border px-3 py-2 rounded w-40 text-right text-gray-700 bg-gray-100" />
+      <button (click)="registrarVenta()"
+              [disabled]="productosAgregados.length === 0"
+              class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg shadow disabled:bg-gray-400 transition">
+        Cobrar
+      </button>
+    </div>
+
+</div>
